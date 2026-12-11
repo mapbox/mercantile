@@ -574,6 +574,17 @@ def test_geojson_bounds(obj):
     assert bbox.north == 2.0
 
 
+@pytest.mark.parametrize("x,y,z", [(0, 0, -1), (10, 10, -1), (0, 0, -5)])
+def test_tile_negative_zoom(x, y, z):
+    with pytest.raises(mercantile.InvalidZoomError):
+        mercantile.Tile(x, y, z)
+
+
+@pytest.mark.parametrize("x,y,z", [(0, 0, 0), (1, 1, 1)])
+def test_tile_valid_zoom(x, y, z):
+    assert mercantile.Tile(x, y, z) == (x, y, z)
+
+
 @pytest.mark.parametrize("x,y", [(0, 1), (1, 0), (-1, 0), (0, -1)])
 def test_xy_future_warnings(x, y):
     with pytest.warns(FutureWarning):

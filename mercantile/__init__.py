@@ -68,6 +68,11 @@ class Tile(namedtuple("Tile", ["x", "y", "z"])):
     x, y, z : int
         x and y indexes of the tile and zoom level z.
 
+    Raises
+    ------
+    InvalidZoomError
+        If the zoom level is negative or otherwise invalid.
+
     """
 
     def __new__(cls, x, y, z):
