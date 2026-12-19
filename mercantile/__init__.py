@@ -865,22 +865,25 @@ def _coords(obj):
         Latitude
 
     """
+    if obj is None:
+        return
     if isinstance(obj, (tuple, list)):
-        coordinates = obj
+        if obj and isinstance(obj[0], (float, int)):
+            yield tuple(obj[:2])
+            return
+        children = obj
     elif "features" in obj:
-        coordinates = [feat["geometry"]["coordinates"] for feat in obj["features"]]
+        children = obj["features"]
+    elif "geometries" in obj:
+        children = obj["geometries"]
     elif "geometry" in obj:
-        coordinates = obj["geometry"]["coordinates"]
+        children = [obj["geometry"]]
     else:
-        coordinates = obj.get("coordinates", obj)
+        children = [obj["coordinates"]]
 
-    for e in coordinates:
-        if isinstance(e, (float, int)):
-            yield tuple(coordinates)
-            break
-        else:
-            for f in _coords(e):
-                yield f[:2]
+    for child in children:
+        for point in _coords(child):
+            yield point
 
 
 def geojson_bounds(obj):
