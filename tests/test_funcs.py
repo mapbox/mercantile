@@ -578,3 +578,33 @@ def test_geojson_bounds(obj):
 def test_xy_future_warnings(x, y):
     with pytest.warns(FutureWarning):
         mercantile.Tile(x, y, 0)
+
+
+@pytest.mark.parametrize(
+    "obj",
+    [
+        {"type": "Point", "coordinates": [1, 2, 30]},
+        {"type": "Feature", "geometry": {"type": "Point", "coordinates": [1, 2, 30]}},
+    ],
+)
+def test_geojson_bounds_point_with_elevation(obj):
+    assert mercantile.geojson_bounds(obj) == (1, 2, 1, 2)
+
+
+def test_geojson_bounds_geometry_collection():
+    geometry = {
+        "type": "GeometryCollection",
+        "geometries": [
+            {"type": "Point", "coordinates": [3, -4, 30]},
+            {"type": "LineString", "coordinates": [[1, 2], [-1, -2]]},
+        ],
+    }
+    collection = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": None},
+            {"type": "Feature", "geometry": geometry},
+        ],
+    }
+    assert mercantile.geojson_bounds(geometry) == (-1, -4, 3, 2)
+    assert mercantile.geojson_bounds(collection) == (-1, -4, 3, 2)
