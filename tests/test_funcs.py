@@ -578,3 +578,19 @@ def test_geojson_bounds(obj):
 def test_xy_future_warnings(x, y):
     with pytest.warns(FutureWarning):
         mercantile.Tile(x, y, 0)
+
+
+@pytest.mark.parametrize("lng,lat", [(0, 0), (-90, 15), (12, 0)])
+def test_bounding_tile_point_on_tile_edge(lng, lat):
+    expected = mercantile.tile(lng, lat, 28)
+    assert mercantile.bounding_tile(lng, lat) == expected
+    assert mercantile.bounding_tile(lng, lat, lng, lat) == expected
+
+
+@pytest.mark.parametrize("bbox", [(0, 1, 0, 2), (1, 0, 2, 0)])
+def test_bounding_tile_line_on_tile_edge(bbox):
+    west, south, east, north = bbox
+    result = mercantile.bounding_tile(*bbox)
+    assert result.z > 0
+    assert result == mercantile.tile(west, north, result.z)
+    assert result == mercantile.tile(east, south, result.z)
