@@ -754,8 +754,12 @@ def bounding_tile(*bbox, **kwds):
         w, s = truncate_lnglat(w, s)
         e, n = truncate_lnglat(e, n)
 
-    e = e - LL_EPSILON
-    s = s + LL_EPSILON
+    # Exclude the far edges of an area without moving a point or line
+    # across a tile boundary on a degenerate axis.
+    if e > w:
+        e = max(w, e - LL_EPSILON)
+    if s < n:
+        s = min(n, s + LL_EPSILON)
 
     try:
         tmin = tile(w, n, 32)
