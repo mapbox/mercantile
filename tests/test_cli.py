@@ -24,6 +24,21 @@ def test_cli_shapes():
     )
 
 
+def test_cli_shapes_zero_precision():
+    """Round both the bounding box and polygon to whole degrees."""
+    result = CliRunner().invoke(cli, ["shapes", "[2, 2, 3]", "--precision", "0"])
+    assert result.exit_code == 0
+    feature = json.loads(result.output)
+    assert feature["bbox"] == [-90, 41, -45, 67]
+    assert feature["geometry"]["coordinates"][0] == [
+        [-90, 41],
+        [-90, 67],
+        [-45, 67],
+        [-45, 41],
+        [-90, 41],
+    ]
+
+
 def test_cli_shapes_arg():
     runner = CliRunner()
     result = runner.invoke(cli, ["shapes", "[106, 193, 9]", "--precision", "6"])
