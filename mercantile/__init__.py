@@ -823,7 +823,7 @@ def feature(
         east += buffer
         north += buffer
 
-    if precision and precision >= 0:
+    if precision is not None and precision >= 0:
         west, south, east, north = (
             round(v, precision) for v in (west, south, east, north)
         )
